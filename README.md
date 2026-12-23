@@ -128,7 +128,9 @@ see [Multiple speakers](#multiple-speakers).
 
 **Managing your speakers later.** The **Configured speakers** section at
 the top of the page lists the speakers the add-on uses, with their
-status. **Forget** unpairs a speaker from the host (to pair it again
+status. Its Bluetooth icon is connected only while the speaker is
+connected; it shows Bluetooth off when disconnected or paused.
+**Forget** unpairs a speaker from the host (to pair it again
 from scratch, click **Pair** once it is in pairing mode again), and
 **Pause** lets another device use it for a while, see
 [Letting another device use a speaker](#letting-another-device-use-a-speaker-pause).

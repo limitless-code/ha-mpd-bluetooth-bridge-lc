@@ -145,7 +145,9 @@ enceinte supplémentaire. Pour une autre enceinte, appairez-la de la même faço
 
 **Gérer vos enceintes ensuite.** La section **Enceintes configurées**, en
 haut de la page, liste les enceintes utilisées par l'add-on avec leur
-état. **Oublier** désappaire une enceinte de l'hôte (pour la réappairer
+état. Son icône Bluetooth indique une connexion active uniquement quand
+l'enceinte est connectée ; elle est barrée si l'enceinte est déconnectée
+ou en pause. **Oublier** désappaire une enceinte de l'hôte (pour la réappairer
 de zéro, cliquez sur **Appairer** une fois qu'elle est de nouveau en mode
 appairage), et **Pause** laisse un autre appareil l'utiliser un moment, voir
 [Laisser un autre appareil utiliser une enceinte](#laisser-un-autre-appareil-utiliser-une-enceinte-pause).
