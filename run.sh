@@ -121,7 +121,7 @@ mqtt_publish() {
         fi
         return 1
     fi
-    bashio::log.info "Published MQTT message to ${topic}."
+    bashio::log.debug "Published MQTT message to ${topic}."
 }
 
 # --- 1ter. Page d'appairage Bluetooth (ingress, 2.4.0) ---
@@ -561,7 +561,7 @@ monitor_speaker() {
             publish_battery_state "${mac}" "${name}" "${battery}" || true
         elif [ -f "${battery_file}" ]; then
             publish_battery_state "${mac}" "${name}" unavailable || true
-        elif [ "${battery_initialized}" -eq 0 ]; then
+        elif [ "${battery_initialized}" -eq 0 ] && bashio::var.has_value "${MQTT_HOST}"; then
             publish_battery_availability "${mac}" offline || true
         fi
         battery_initialized=1
