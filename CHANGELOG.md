@@ -12,8 +12,12 @@
   stop for three polling intervals. The add-on uses the Home Assistant
   Supervisor MQTT service automatically when available; manual broker
   settings remain available for an external broker.
-- Successful MQTT publishes are logged by topic, without credentials or
-  payloads. Discovery, state, and availability messages are retained.
+- Successful MQTT publishes are logged at debug level by topic, without
+  credentials or payloads, to avoid cluttering the add-on log. Discovery,
+  state, and availability messages are retained.
+- The add-on skips the startup offline availability publish when no MQTT
+  broker is configured, avoiding a misleading broker warning for speakers
+  that do not expose battery data.
 - Battery parsing handles formats such as `0x50 (80)` and rejects
   out-of-range values.
 - Fixed MQTT discovery failing for Bluetooth battery sensors. The
