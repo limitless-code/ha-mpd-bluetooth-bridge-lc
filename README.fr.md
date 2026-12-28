@@ -329,11 +329,12 @@ des messages retained de découverte,
 d'état et de disponibilité : l'entité et sa dernière valeur sont ainsi
 conservées après un redémarrage de Core. L'entité peut être renommée et
 personnalisée depuis l'interface Home Assistant. Les publications MQTT
-réussies sont journalisées au niveau debug avec leur sujet ; les identifiants
-et le contenu des messages ne sont pas journalisés. Le message de disponibilité
-hors ligne au démarrage est ignoré si aucun broker MQTT n'est configuré, afin
-que les enceintes sans données de batterie ne déclenchent pas d'avertissement
-sur le broker.
+réussies sont journalisées au niveau debug avec leur sujet ; définissez
+`log_level` sur `debug` dans la configuration de l'add-on pour les voir.
+Les identifiants et le contenu des messages ne sont pas journalisés. Le message
+de disponibilité hors ligne au démarrage est ignoré si aucun broker MQTT n'est
+configuré, afin que les enceintes sans données de batterie ne déclenchent pas
+d'avertissement sur le broker.
 
 ## Plusieurs enceintes
 
