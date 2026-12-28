@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.6-beta-3
+- Added a configurable add-on log level, defaulting to `info`. Set it to
+  `debug` in the add-on configuration to see successful MQTT publish topics.
+
 ## 2.5.6-beta-2
 - Reduced redundant Bluetooth status queries by briefly caching BlueZ
   responses for the pairing page and each speaker monitor. The cache is
