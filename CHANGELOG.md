@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.5.6-beta
+## 2.5.6-beta-2
 - Reduced redundant Bluetooth status queries by briefly caching BlueZ
   responses for the pairing page and each speaker monitor. The cache is
   short-lived (about two seconds); pairing actions invalidate the page cache,
