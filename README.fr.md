@@ -55,6 +55,8 @@ MPD et Sendspin facultatives pour Music Assistant.
   enceinte, ou d'en mettre une en pause pour qu'un autre appareil
   l'utilise, voir
   [Laisser un autre appareil utiliser une enceinte](#laisser-un-autre-appareil-utiliser-une-enceinte-pause).
+  La version de l'add-on, lue depuis `config.yaml`, s'affiche discrètement
+  en bas de la page.
 - Chaque enceinte fait l'objet de vérifications rapides de la connexion
   Bluetooth et du flux audio toutes les 3 secondes. Le cycle de maintenance
   plus lent (dont les mises à jour de batterie et les tentatives de

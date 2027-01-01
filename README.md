@@ -51,6 +51,8 @@ Music Assistant.
   the add-on's own configuration through the Supervisor API. It can
   also forget a speaker, or pause one so another device can use it, see
   [Letting another device use a speaker](#letting-another-device-use-a-speaker-pause).
+  The add-on version from `config.yaml` is shown discreetly at the bottom
+  of the page.
 - Each speaker has quick Bluetooth and audio-stream checks every 3 seconds.
   The slower maintenance cycle (including battery updates and reconnection
   attempts) runs every `reconnect_interval` seconds (default 30s).
