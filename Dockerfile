@@ -5,14 +5,14 @@
 # qui fera tourner notre add-on. Le Supervisor HAOS lit ce fichier et
 # exécute chaque instruction dans l'ordre pour construire l'image.
 
-ARG BUILD_FROM=homeassistant/aarch64-base:3.18
-# Valeur par défaut utilisée uniquement pour un build manuel/local hors
-# Supervisor. En conditions normales, le Supervisor HAOS choisit lui-même
-# la bonne image parmi celles listées dans build.yaml, selon l'architecture
-# réelle de l'hôte (Raspberry Pi, PC/NUC amd64, etc.) — voir build.yaml.
-# Cette image de base contient déjà Alpine Linux + "bashio", un petit
-# utilitaire shell qui permet de lire facilement les options définies
-# dans config.yaml (ex: bluetooth_mac).
+ARG BUILD_ARCH=aarch64
+# Valeur par défaut pour un build manuel/local. Le Supervisor fournit
+# BUILD_ARCH avec l'architecture de l'hôte lors de la construction.
+ARG BUILD_FROM=homeassistant/${BUILD_ARCH}-base:3.18
+# L'image de base officielle suit le nom d'architecture HAOS (aarch64,
+# amd64, armv7, armhf ou i386). BUILD_FROM reste surchargeable pour les
+# constructions locales. Cette image contient Alpine Linux et bashio,
+# qui permet de lire les options définies dans config.yaml.
 FROM ${BUILD_FROM}
 
 # --- Installation des paquets nécessaires ---

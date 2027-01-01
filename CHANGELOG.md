@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.6-beta-8
+- Removed the deprecated `build.yaml`; the Dockerfile now selects the
+  matching Home Assistant base image from Supervisor's `BUILD_ARCH` build
+  argument.
+
 ## 2.5.6-beta-7
 - Changed the beta defaults to native DLNA-only operation: MPD and Sendspin
   are both disabled unless explicitly enabled. Existing saved

@@ -14,7 +14,7 @@ name: "Bluetooth Audio Bridge"
 # Ancien nom : "Bluetooth Speaker MPD Bridge" (ancien nom encore avant :
 # "MPD JBL Bridge").
 
-version: "2.5.6-beta-7"
+version: "2.5.6-beta-8"
 # Version de l'add-on. À incrémenter à chaque modification si on veut
 # que le Supervisor propose une "mise à jour" plus tard.
 # Bump en 2.5.6-beta-2 : cache court des états Bluetooth, actualisation moins
@@ -25,6 +25,8 @@ version: "2.5.6-beta-7"
 # Bump en 2.5.6-beta-5 : lecteur Sendspin Music Assistant facultatif.
 # Bump en 2.5.6-beta-6 : badges des sorties audio dans la page Bluetooth.
 # Bump en 2.5.6-beta-7 : DLNA seul est activé par défaut, MPD désactivé.
+# Bump en 2.5.6-beta-8 : supprime build.yaml déprécié, déplace l'architecture
+# et l'image de base dans le Dockerfile.
 # Bump en 2.0.0 : changement de nom/slug (rupture de compatibilité pour
 # quiconque avait déjà installé la v1 sous l'ancien slug "mpd_jbl_bridge").
 # Bump en 2.0.1 : correctif du profil audio PulseAudio (voir CHANGELOG).
@@ -104,7 +106,7 @@ arch:
 # Testé concrètement sur Raspberry Pi 4 (aarch64) ; les autres architectures
 # reposent sur le même mécanisme mais n'ont pas toutes été testées en
 # conditions réelles — retours de la communauté bienvenus (voir README).
-# Voir build.yaml pour l'image de base utilisée par architecture.
+# L'image de base est choisie depuis BUILD_ARCH dans le Dockerfile.
 
 startup: services
 # Indique au Supervisor que cet add-on doit démarrer après les services

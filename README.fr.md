@@ -484,8 +484,9 @@ Rien dans cet add-on n'est intrinsèquement spécifique au Raspberry Pi. Le
 Bluetooth (`bluetoothctl` via le D-Bus de l'hôte) et l'audio (serveur
 PulseAudio partagé du Supervisor) sont fournis de la même façon par HAOS
 quel que soit le matériel sous-jacent. Des images multi-architecture sont
-construites pour `aarch64`, `amd64`, `armv7`, `armhf` et `i386` (voir
-`build.yaml`).
+construites pour `aarch64`, `amd64`, `armv7`, `armhf` et `i386` ; le
+Dockerfile sélectionne l'image de base Home Assistant correspondante à
+partir de l'architecture fournie par le Supervisor.
 
 Ceci dit, seul le fonctionnement sur Raspberry Pi 4 a été vérifié en
 conditions réelles, plus un retour communautaire sur un **Chromebox**
