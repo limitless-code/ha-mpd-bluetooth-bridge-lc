@@ -305,13 +305,16 @@ be enabled alongside either or both; turn `enable_sendspin` off to stop
 advertising these players. The first connection may require confirming a
 pairing code; if one is shown, enter it in Music Assistant.
 
-If the add-on log reports `could not register _sendspin._tcp`, Sendspin
-could not advertise itself through mDNS. This add-on uses the host's Avahi
-service through D-Bus (`host_dbus: true`) and host networking; it does not
-run a separate Avahi daemon. Check that Avahi is running and reachable over
-the host system D-Bus. A D-Bus socket check in the add-on log confirms only
-that the socket is present, not that Avahi is responding or that the
-security profile permits the request. AppArmor remains enabled by default.
+If the add-on log reports
+`could not register _sendspin._tcp: dns_sd error -65537`, Sendspin could
+not advertise itself through mDNS; `-65537` is the
+DNS-SD `Unknown` error and does not identify one cause by itself. This
+add-on uses the host's Avahi service through D-Bus (`host_dbus: true`) and
+host networking; it does not run a separate Avahi daemon in the container.
+Check that Avahi is running on the host and reachable over the host system
+D-Bus. A D-Bus socket check in the add-on log confirms only that the socket
+is present, not that Avahi is responding or that the security profile
+permits the request. AppArmor remains enabled by default.
 
 ### Battery percentage
 

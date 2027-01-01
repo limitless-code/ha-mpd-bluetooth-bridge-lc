@@ -2,7 +2,8 @@
 
 ## 2.5.6-beta-10
 - Added a startup diagnostic for the host D-Bus socket when Sendspin is
-  enabled, plus mDNS troubleshooting guidance. Sendspin uses host Avahi;
+  enabled, plus troubleshooting guidance for the DNS-SD
+  `-65537` (`Unknown`) mDNS registration error. Sendspin uses host Avahi;
   AppArmor remains enabled.
 
 ## 2.5.6-beta-9
