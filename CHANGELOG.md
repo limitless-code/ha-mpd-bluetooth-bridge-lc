@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.6-beta-6
+- The Bluetooth pairing page shows each configured speaker's DLNA, MPD, and
+  Sendspin outputs, including that MPD is limited to the primary speaker.
+
 ## 2.5.6-beta-5
 - Added an optional Music Assistant Sendspin player for each configured
   Bluetooth speaker. Enable it with `enable_sendspin`; Music Assistant

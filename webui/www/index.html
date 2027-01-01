@@ -189,6 +189,12 @@ const TRANSLATIONS = {
     'Connected': 'Connectée',
     'Disconnected': 'Déconnectée',
     'Battery {n}%': 'Batterie {n}%',
+    'DLNA: enabled': 'DLNA : activé',
+    'MPD: enabled': 'MPD : activé',
+    'MPD: disabled': 'MPD : désactivé',
+    'MPD: primary only': 'MPD : enceinte principale uniquement',
+    'Sendspin: enabled': 'Sendspin : activé',
+    'Sendspin: disabled': 'Sendspin : désactivé',
     'Primary': 'Principale',
     'Extra': 'Supplémentaire',
     'Pair': 'Appairer',
@@ -430,6 +436,16 @@ function badges(device) {
   return el('div', { class: 'badges' }, ...items);
 }
 
+function mediaPlayerBadges(speaker) {
+  const players = speaker.media_players;
+  if (!players) return null;
+  const badge = (enabled, label) => el('span', { class: enabled ? 'badge on' : 'badge' }, t(label));
+  return el('div', { class: 'badges media-players' },
+    badge(players.dlna, 'DLNA: enabled'),
+    badge(players.mpd, players.mpd ? 'MPD: enabled' : players.mpd_primary_only ? 'MPD: primary only' : 'MPD: disabled'),
+    badge(players.sendspin, players.sendspin ? 'Sendspin: enabled' : 'Sendspin: disabled'));
+}
+
 async function request(url, options = {}) {
   const response = await fetch(url, { cache: 'no-store', ...options });
   let data = null;
@@ -644,6 +660,7 @@ function renderSpeakers(locked) {
           el('span', { class: 'badge role' }, t(speaker.role === 'primary' ? 'Primary' : 'Extra'))),
         el('div', { class: 'mac' }, speaker.mac),
         badges(speaker),
+        mediaPlayerBadges(speaker),
         speaker.paused && el('div', { class: 'badges' }, el('span', { class: 'badge role' }, pausedLabel(speaker)))),
       el('div', { class: 'actions' },
         (!speaker.paired || !speaker.trusted) && button(t('Pair'), 'primary', locked, () => pair(speaker)),
@@ -663,7 +680,7 @@ function renderDevices(locked) {
   const configured = new Map(state.speakers.map((speaker) => [speaker.mac.toUpperCase(), speaker]));
   const primary = state.speakers.find((speaker) => speaker.role === 'primary');
   const devices = state.devices
-    .filter((device) => showAll || device.audio || configured.has(device.mac))
+    .filter((device) => showAll || device.audio || configured.has(device.mac.toUpperCase()))
     .sort((a, b) => (b.audio - a.audio) || a.name.localeCompare(b.name));
 
   if (!devices.length) {
@@ -684,13 +701,14 @@ function renderDevices(locked) {
 
   const list = el('ul', { class: 'list' });
   for (const device of devices) {
-    const conf = configured.get(device.mac);
+    const conf = configured.get(device.mac.toUpperCase());
     const role = conf && el('span', { class: 'badge role' }, t(conf.role === 'primary' ? 'Primary' : 'Extra'));
     list.append(el('li', { class: 'item' },
       el('div', { class: 'who' },
         el('div', { class: 'name' }, deviceIcon(device), el('span', {}, device.name || device.mac), role),
         el('div', { class: 'mac' }, device.mac),
         badges(device)),
+        conf && mediaPlayerBadges(conf),
       el('div', { class: 'actions' },
         (!device.paired || !device.trusted) && button(t('Pair'), 'primary', locked, () => pair(device)),
         device.paired && !(conf && conf.role === 'primary') &&

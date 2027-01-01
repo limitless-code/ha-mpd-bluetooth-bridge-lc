@@ -247,7 +247,9 @@ qu'à confirmer l'ajout.
 4. L'entité `media_player` native devrait apparaître automatiquement dans
    Home Assistant en quelques minutes, voir
    [Sortie media_player native](#sortie-media_player-native-dlnaupnp)
-   ci-dessous si ce n'est pas le cas.
+   ci-dessous si ce n'est pas le cas. Le panneau **Bluetooth Audio** affiche
+   les badges d'état DLNA, MPD et Sendspin à côté de chaque enceinte
+   configurée ; MPD n'est disponible que pour l'enceinte principale.
 5. **Seulement si vous voulez la sortie MPD** (`enable_mpd`, activée par
    défaut) : dans Music Assistant, allez dans **Paramètres →
    Fournisseurs de lecteurs**. Le fournisseur **MPD Players** est une

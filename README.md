@@ -221,7 +221,9 @@ with this repository's URL pre-filled, just confirm to add it.
 4. The native `media_player` entity should appear automatically in Home
    Assistant within a couple of minutes, see
    [Native media_player output](#native-media_player-output-dlnaupnp)
-   below if it doesn't.
+   below if it doesn't. The **Bluetooth Audio** panel shows DLNA, MPD, and
+   Sendspin status badges beside each configured speaker; MPD is available
+   only for the primary speaker.
 5. **Only if you want the MPD output** (`enable_mpd`, on by default): in
    Music Assistant, go to **Settings → Player providers**. The **MPD
    Players** provider is a single, shared entry: if you don't have it set

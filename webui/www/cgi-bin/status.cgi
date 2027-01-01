@@ -20,12 +20,26 @@ require_ingress
 require_method GET
 
 options=$(options_json)
+enable_mpd=$(jq -c '.enable_mpd != false' <<<"${options}")
+enable_sendspin=$(jq -c '.enable_sendspin == true' <<<"${options}")
 
 # speaker_json <primary|extra> <mac> <nom configuré>
 speaker_json() {
     bt_device_json "${2^^}" "$(bt_info_cached "${2^^}")" | jq -c --arg role "$1" --arg name "$3" \
+        --argjson enable_mpd "${enable_mpd}" \
+        --argjson enable_sendspin "${enable_sendspin}" \
         --argjson pause "$(pause_info "${2^^}")" \
-        '. + {role: $role, device_name: .name, name: $name} + $pause'
+        '. + {
+            role: $role,
+            device_name: .name,
+            name: $name,
+            media_players: {
+                dlna: true,
+                mpd: ($role == "primary" and $enable_mpd),
+                mpd_primary_only: ($role == "extra" and $enable_mpd),
+                sendspin: $enable_sendspin
+            }
+        } + $pause'
 }
 
 speakers=()
