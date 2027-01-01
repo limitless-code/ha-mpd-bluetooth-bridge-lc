@@ -120,7 +120,7 @@ mqtt_publish() {
     if bashio::var.has_value "${MQTT_PASSWORD}"; then
         args+=(-P "${MQTT_PASSWORD}")
     fi
-    if ! mosquitto_pub "${args[@]}" >/dev/null 2>&1; then
+    if ! timeout 5 mosquitto_pub "${args[@]}" >/dev/null 2>&1; then
         if [ "${MQTT_WARNING_EMITTED}" -eq 0 ]; then
             bashio::log.warning "Failed to publish the battery sensor to MQTT; check the configured broker and credentials."
             MQTT_WARNING_EMITTED=1
@@ -527,7 +527,7 @@ publish_battery_state() {
 monitor_speaker() {
     local mac="$1" name="$2" sink="$3" card="$4" uuid="$5" port="$6"
     local info renderer_pid="" sink_present=0 sink_lost=0
-    local battery_initialized=0
+    local battery_initialized=0 battery_publish_pid=""
     # renderer_pid est une variable LOCALE à cette fonction : chaque appel de
     # monitor_speaker tourne dans son propre processus (le "&" au moment de
     # l'appel, plus bas), donc le renderer_pid d'une enceinte ne peut pas se
@@ -551,13 +551,31 @@ monitor_speaker() {
         if [[ "${battery}" =~ ^[0-9]+$ ]] && ((battery >= 0 && battery <= 100)); then
             mkdir -p "/tmp/btui/battery" 2>/dev/null || true
             printf '%s\n' "${battery}" >"${battery_file}" 2>/dev/null || true
-            publish_battery_state "${mac}" "${name}" "${battery}" || true
+            queue_battery_publish state "${battery}"
         elif [ -f "${battery_file}" ]; then
-            publish_battery_state "${mac}" "${name}" unavailable || true
+            queue_battery_publish state unavailable
         elif [ "${battery_initialized}" -eq 0 ] && bashio::var.has_value "${MQTT_HOST}"; then
-            publish_battery_availability "${mac}" offline || true
+            queue_battery_publish availability offline
         fi
         battery_initialized=1
+    }
+
+    queue_battery_publish() {
+        local kind="$1" state="$2"
+        if [ -n "${battery_publish_pid}" ]; then
+            if kill -0 "${battery_publish_pid}" 2>/dev/null; then
+                # Keep at most one MQTT publish job per speaker; the next
+                # maintenance pass will publish the latest battery state.
+                return 0
+            fi
+            wait "${battery_publish_pid}" 2>/dev/null || true
+        fi
+        if [[ "${kind}" == availability ]]; then
+            (publish_battery_availability "${mac}" "${state}" || true) &
+        else
+            (publish_battery_state "${mac}" "${name}" "${state}" || true) &
+        fi
+        battery_publish_pid=$!
     }
 
     # Pause demandée depuis la page d'appairage (GitHub issue #8) : un fichier

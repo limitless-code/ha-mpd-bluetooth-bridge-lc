@@ -331,6 +331,12 @@ Les identifiants et le contenu des messages ne sont pas journalisés. Le message
 de disponibilité hors ligne au démarrage est ignoré si aucun broker MQTT n'est
 configuré, afin que les enceintes sans données de batterie ne déclenchent pas
 d'avertissement sur le broker.
+La publication MQTT de la batterie s'exécute en arrière-plan et chaque
+commande `mosquitto_pub` expire après cinq secondes, afin qu'un broker sans
+réponse ne bloque pas la surveillance ni la reconnexion de l'enceinte. Une
+seule tâche de publication peut s'exécuter par enceinte à la fois ; le cycle
+de maintenance suivant réessaie avec le dernier état de batterie si une
+publication est toujours en cours.
 
 ## Plusieurs enceintes
 
