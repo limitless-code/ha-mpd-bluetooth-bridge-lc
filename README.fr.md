@@ -340,6 +340,14 @@ cesser d'annoncer ces lecteurs. Si un code d'appairage est affiché dans le
 journal de l'add-on lors de la première connexion, saisissez-le dans
 Music Assistant.
 
+Si le journal de l'add-on indique `could not register _sendspin._tcp`,
+Sendspin n'a pas pu s'annoncer via mDNS. L'add-on utilise Avahi sur l'hôte
+via D-Bus (`host_dbus: true`) et le réseau de l'hôte ; il ne lance pas son
+propre démon Avahi. Vérifiez qu'Avahi fonctionne et répond sur le bus D-Bus
+système de l'hôte. La vérification du socket D-Bus dans le journal confirme
+seulement sa présence, pas qu'Avahi répond ou que le profil de sécurité
+autorise la requête. AppArmor reste activé par défaut.
+
 ### Pourcentage de batterie
 
 Quand BlueZ signale le niveau de batterie via son service `Battery1`,

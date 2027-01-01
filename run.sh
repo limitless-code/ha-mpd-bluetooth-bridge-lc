@@ -196,6 +196,13 @@ if bashio::var.true "${ENABLE_SENDSPIN}" && ! command -v sendspin-cli >/dev/null
     bashio::log.error "enable_sendspin is true, but sendspin-cli is not installed in the add-on image."
     exit 1
 fi
+if bashio::var.true "${ENABLE_SENDSPIN}"; then
+    if [ -S /run/dbus/system_bus_socket ]; then
+        bashio::log.info "Sendspin mDNS uses the host Avahi service over D-Bus. If DNS-SD registration fails, check that host Avahi is running and accessible; a present D-Bus socket alone does not confirm service access."
+    else
+        bashio::log.warning "Sendspin is enabled, but the host D-Bus socket is missing at /run/dbus/system_bus_socket. Avahi mDNS registration may fail; verify host_dbus access and the host Avahi service."
+    fi
+fi
 
 # --- 1bis. Enceintes supplémentaires (multi-enceintes, 2.3.0) ---
 # `extra_speakers` est une liste optionnelle d'objets {mac, name} (voir

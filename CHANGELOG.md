@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.6-beta-10
+- Added a startup diagnostic for the host D-Bus socket when Sendspin is
+  enabled, plus mDNS troubleshooting guidance. Sendspin uses host Avahi;
+  AppArmor remains enabled.
+
 ## 2.5.6-beta-9
 - The Bluetooth web UI now displays the add-on version from `config.yaml`
   discreetly in its footer.
