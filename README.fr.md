@@ -34,7 +34,7 @@ MPD et Sendspin facultatives pour Music Assistant.
   L'intégration native `dlna_dmr` de Home Assistant le découvre
   automatiquement sur le réseau local (SSDP), aucune configuration
   manuelle d'entité n'est nécessaire.
-- **Serveur MPD optionnel** (`enable_mpd`, activé par défaut) : `run.sh`
+- **Serveur MPD optionnel** (`enable_mpd`, désactivé par défaut) : `run.sh`
   calcule le nom du sink à partir de l'adresse MAC Bluetooth configurée,
   génère `/etc/mpd.conf`, connecte l'enceinte via `bluetoothctl`, puis
   démarre MPD. Le fournisseur "MPD Players" de Music Assistant s'y
@@ -250,7 +250,7 @@ qu'à confirmer l'ajout.
    ci-dessous si ce n'est pas le cas. Le panneau **Bluetooth Audio** affiche
    les badges d'état DLNA, MPD et Sendspin à côté de chaque enceinte
    configurée ; MPD n'est disponible que pour l'enceinte principale.
-5. **Seulement si vous voulez la sortie MPD** (`enable_mpd`, activée par
+5. **Seulement si vous voulez la sortie MPD** (`enable_mpd`, désactivée par
    défaut) : dans Music Assistant, allez dans **Paramètres →
    Fournisseurs de lecteurs**. Le fournisseur **MPD Players** est une
    entrée unique et partagée : si vous ne l'avez pas encore configuré,
@@ -289,7 +289,7 @@ qu'à confirmer l'ajout.
 | `bluetooth_mac` | Adresse MAC de l'enceinte Bluetooth principale (format `AA:BB:CC:DD:EE:FF`). Remplie automatiquement quand vous choisissez une enceinte sur la page d'appairage ; laissez-la vide lors d'une première installation pour démarrer en mode configuration (page d'appairage uniquement). | *(vide)* |
 | `speaker_name` | Nom cosmétique des sorties (MPD et nom affiché du `media_player` ; Sendspin ajoute `(Sendspin)`). | `Bluetooth Speaker` |
 | `reconnect_interval` | Secondes entre les cycles de maintenance plus lents, dont les tentatives de reconnexion et les mises à jour de batterie (10-300). Les vérifications rapides de connexion et du flux continuent toutes les 3 secondes. | `30` |
-| `enable_mpd` | Démarre ou non le serveur MPD. La connexion Bluetooth et le `media_player` natif ne sont pas affectés dans un cas comme dans l'autre ; désactivez cette option si vous ne voulez que le `media_player` natif et n'utilisez pas Music Assistant. | `true` |
+| `enable_mpd` | Démarre ou non le serveur MPD. La connexion Bluetooth et le `media_player` natif ne sont pas affectés dans un cas comme dans l'autre ; activez cette option uniquement si vous utilisez le fournisseur MPD Players de Music Assistant. | `false` |
 | `enable_sendspin` | Annonce chaque enceinte configurée comme lecteur Sendspin dans Music Assistant. Configurez son fournisseur Sendspin ; le lecteur est découvert automatiquement lorsque l'enceinte est connectée. | `false` |
 | `default_volume` | Volume (%) restauré automatiquement si le sink PulseAudio de l'enceinte est détecté muet ou à 0% (sinon reste silencieux indéfiniment, y compris après un redémarrage). N'écrase jamais un volume que vous avez choisi tant qu'il n'est pas à 0%. | `70` |
 | `renderer_volume` | Niveau de volume (tel qu'affiché par le curseur du `media_player` dans Home Assistant) auquel le `media_player` de chaque enceinte démarre, à chaque démarrage de l'add-on ou reconnexion de l'enceinte. `100` garde l'ancien comportement (il repartait toujours à 100). À ne pas confondre avec `default_volume`, qui ne concerne que le sink PulseAudio de l'enceinte. | `100` |

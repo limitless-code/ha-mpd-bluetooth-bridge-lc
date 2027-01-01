@@ -22,8 +22,8 @@ configuration:
     description: >-
       Start the MPD server for use with Music Assistant's "MPD Players"
       provider. The Bluetooth connection and the native media_player
-      output are unaffected either way; turn this off if you only want
-      the native media_player and don't use Music Assistant.
+      output are unaffected either way. Disabled by default; enable only
+      if you use Music Assistant's MPD Players provider.
   enable_sendspin:
     name: Enable Music Assistant Sendspin player
     description: >-

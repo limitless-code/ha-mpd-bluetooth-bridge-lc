@@ -33,7 +33,7 @@ Music Assistant.
   exposes the Bluetooth PulseAudio sink as a DLNA/UPnP renderer. Home
   Assistant's built-in `dlna_dmr` integration discovers it automatically
   on the local network (SSDP), no manual entity setup needed.
-- **Optional MPD server** (`enable_mpd`, on by default): `run.sh`
+- **Optional MPD server** (`enable_mpd`, off by default): `run.sh`
   generates `/etc/mpd.conf` from the sink name computed from your
   speaker's MAC address, connects the speaker via `bluetoothctl`, then
   starts MPD. Music Assistant's "MPD Players" provider connects to it
@@ -224,7 +224,7 @@ with this repository's URL pre-filled, just confirm to add it.
    below if it doesn't. The **Bluetooth Audio** panel shows DLNA, MPD, and
    Sendspin status badges beside each configured speaker; MPD is available
    only for the primary speaker.
-5. **Only if you want the MPD output** (`enable_mpd`, on by default): in
+5. **Only if you want the MPD output** (`enable_mpd`, off by default): in
    Music Assistant, go to **Settings → Player providers**. The **MPD
    Players** provider is a single, shared entry: if you don't have it set
    up yet, click **Add a player provider → MPD Players**. If it's already
@@ -259,7 +259,7 @@ with this repository's URL pre-filled, just confirm to add it.
 | `bluetooth_mac` | MAC address of the primary Bluetooth speaker (format `AA:BB:CC:DD:EE:FF`). Filled in automatically when you pick a speaker on the pairing page; leave empty on a first install to start in setup mode (pairing page only). | *(empty)* |
 | `speaker_name` | Cosmetic label for the outputs (MPD and the `media_player` friendly name; Sendspin appends `(Sendspin)`). | `Bluetooth Speaker` |
 | `reconnect_interval` | Seconds between slower maintenance cycles, including reconnect attempts and battery updates (10-300). Quick connection and stream checks still run every 3 seconds. | `30` |
-| `enable_mpd` | Whether to start the MPD server. The Bluetooth connection and the native `media_player` are unaffected either way; turn this off if you only want the native `media_player` output and don't use Music Assistant. | `true` |
+| `enable_mpd` | Whether to start the MPD server. The Bluetooth connection and the native `media_player` are unaffected either way; enable this only if you use Music Assistant's MPD Players provider. | `false` |
 | `enable_sendspin` | Whether to advertise each configured speaker as a Music Assistant Sendspin player. Configure the Sendspin player provider in Music Assistant; the player is discovered automatically while its speaker is connected. | `false` |
 | `default_volume` | Volume (%) automatically restored if the speaker's PulseAudio sink is ever found muted or at 0% (otherwise stays silent indefinitely, even across reboots). Never overrides a volume you've deliberately set as long as it isn't 0%. | `70` |
 | `renderer_volume` | Volume level (as shown by the volume slider of the `media_player` in Home Assistant) each speaker's `media_player` starts at, every time the add-on starts or the speaker reconnects. `100` keeps the previous behavior (it used to start at 100 every time). Not the same as `default_volume`, which only concerns the speaker's PulseAudio sink. | `100` |

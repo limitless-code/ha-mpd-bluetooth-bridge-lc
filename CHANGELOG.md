@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.6-beta-7
+- Changed the beta defaults to native DLNA-only operation: MPD and Sendspin
+  are both disabled unless explicitly enabled. Existing saved
+  configurations retain their current values.
+
 ## 2.5.6-beta-6
 - The Bluetooth pairing page shows each configured speaker's DLNA, MPD, and
   Sendspin outputs, including that MPD is limited to the primary speaker.

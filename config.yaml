@@ -14,7 +14,7 @@ name: "Bluetooth Audio Bridge"
 # Ancien nom : "Bluetooth Speaker MPD Bridge" (ancien nom encore avant :
 # "MPD JBL Bridge").
 
-version: "2.5.6-beta-6"
+version: "2.5.6-beta-7"
 # Version de l'add-on. À incrémenter à chaque modification si on veut
 # que le Supervisor propose une "mise à jour" plus tard.
 # Bump en 2.5.6-beta-2 : cache court des états Bluetooth, actualisation moins
@@ -24,6 +24,7 @@ version: "2.5.6-beta-6"
 # Bump en 2.5.6-beta-4 : publications MQTT batterie en arrière-plan.
 # Bump en 2.5.6-beta-5 : lecteur Sendspin Music Assistant facultatif.
 # Bump en 2.5.6-beta-6 : badges des sorties audio dans la page Bluetooth.
+# Bump en 2.5.6-beta-7 : DLNA seul est activé par défaut, MPD désactivé.
 # Bump en 2.0.0 : changement de nom/slug (rupture de compatibilité pour
 # quiconque avait déjà installé la v1 sous l'ancien slug "mpd_jbl_bridge").
 # Bump en 2.0.1 : correctif du profil audio PulseAudio (voir CHANGELOG).
@@ -193,7 +194,7 @@ options:
   bluetooth_mac: ""
   speaker_name: "Bluetooth Speaker"
   reconnect_interval: 30
-  enable_mpd: true
+  enable_mpd: false
   enable_sendspin: false
   default_volume: 70
   renderer_volume: 100
@@ -207,8 +208,8 @@ options:
   # ci-dessous). L'enceinte est ensuite choisie depuis la page
   # d'appairage, qui remplit ce champ elle-même. Avant 2.4.0, ce champ
   # était obligatoire et devait être rempli à la main avant de démarrer.
-  # enable_mpd par défaut à true : préserve le comportement actuel (musique
-  # via MPD/Music Assistant) pour quiconque utilise déjà ce chemin.
+  # enable_mpd par défaut à false : la sortie DLNA native est désormais le
+  # chemin par défaut ; MPD reste disponible explicitement avec cette option.
   # Le media_player natif et le lecteur Sendspin facultatif sont additifs,
   # pas des remplacements de ce chemin MPD existant.
   # enable_sendspin par défaut à false : le nouveau lecteur Sendspin est

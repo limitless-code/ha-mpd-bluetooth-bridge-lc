@@ -54,10 +54,13 @@ RECONNECT_INTERVAL=$(bashio::config 'reconnect_interval')
 # Bluetooth par la boucle de surveillance (voir étape 5). Par défaut 30s.
 
 ENABLE_MPD=$(bashio::config 'enable_mpd')
-# Par défaut true (voir config.yaml) : préserve le chemin MPD/Music
-# Assistant existant. La connexion Bluetooth (étapes 1 à 4bis) reste
+# DLNA est la sortie par défaut ; MPD reste facultatif pour les utilisateurs
+# de Music Assistant. La connexion Bluetooth (étapes 1 à 4bis) reste
 # nécessaire dans tous les cas — seule la génération de mpd.conf et le
 # lancement de MPD (étapes 3 et 6) sont conditionnés par cette option.
+if [[ "${ENABLE_MPD}" == "null" ]] || ! bashio::var.has_value "${ENABLE_MPD}"; then
+    ENABLE_MPD=false
+fi
 
 ENABLE_SENDSPIN=$(bashio::config 'enable_sendspin')
 # Facultatif et désactivé par défaut : démarre un lecteur Sendspin par
