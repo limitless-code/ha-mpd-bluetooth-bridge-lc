@@ -129,6 +129,17 @@ COPY webui/ /opt/btui/
 # elle-même (www/, avec la page et les scripts CGI). Voir run.sh, étape
 # 1ter.
 
+COPY config.yaml /tmp/addon-config.yaml
+# La page affiche la version de l'add-on. On l'intègre depuis la source de
+# vérité config.yaml lors du build, sans exposer le fichier de configuration
+# lui-même dans la racine web.
+RUN version="$(awk -F '"' '$1 ~ /^version:/ { print $2; exit }' /tmp/addon-config.yaml)" \
+    && case "${version}" in \
+        ""|*[!A-Za-z0-9.-]*) echo "Invalid add-on version in config.yaml" >&2; exit 1 ;; \
+    esac \
+    && sed -i "s/__ADDON_VERSION__/${version}/" /opt/btui/www/index.html \
+    && rm /tmp/addon-config.yaml
+
 RUN chmod a+x /run.sh /opt/btui/www/cgi-bin/*.cgi
 # Rend les scripts exécutables (obligatoire, sinon le conteneur refusera
 # de lancer run.sh, et httpd refusera d'exécuter les scripts CGI de la

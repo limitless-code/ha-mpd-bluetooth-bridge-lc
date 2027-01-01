@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.6-beta-9
+- The Bluetooth web UI now displays the add-on version from `config.yaml`
+  discreetly in its footer.
+
 ## 2.5.6-beta-8
 - Removed the deprecated `build.yaml`; the Dockerfile now selects the
   matching Home Assistant base image from Supervisor's `BUILD_ARCH` build

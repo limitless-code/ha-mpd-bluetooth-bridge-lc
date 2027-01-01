@@ -83,6 +83,7 @@
   .badge.role { background: var(--info-bg); color: var(--info); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .version { color: var(--muted); font-size: 12px; text-align: center; }
   button {
     font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 8px; cursor: pointer;
     border: 1px solid var(--border); background: transparent; color: var(--text);
@@ -132,6 +133,8 @@
     </div>
     <div id="devices"></div>
   </section>
+
+  <footer id="version" class="version"></footer>
 </main>
 
 <dialog id="dialog">
@@ -154,6 +157,7 @@
 
 const STATUS_URL = 'cgi-bin/status.cgi';
 const ACTION_URL = 'cgi-bin/action.cgi';
+const ADDON_VERSION = '__ADDON_VERSION__';
 const RESTART_MIN_MS = 8000;      // en dessous, la réponse vient encore de l'ancien conteneur
 const RESTART_MAX_MS = 180000;    // au-delà, on arrête d'attendre et on le signale
 const RECENT_JOB_SECONDS = 600;   // résultat d'opération affiché pendant 10 min au plus
@@ -347,6 +351,7 @@ function applyStaticTranslations() {
     const node = document.getElementById(id);
     node.textContent = t(node.textContent.trim().replace(/\s+/g, ' '));
   }
+  document.getElementById('version').textContent = `Version : ${ADDON_VERSION}`;
 }
 
 let state = null;           // dernière réponse de status.cgi
