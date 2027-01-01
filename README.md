@@ -296,6 +296,11 @@ topic; set the add-on's `log_level` option to `debug` to see them. Credentials
 and message payloads are not logged. The startup offline
 availability message is skipped when no MQTT broker is configured, so
 speakers without battery data do not trigger a broker warning.
+Battery MQTT publishing runs in the background, and each `mosquitto_pub`
+command times out after five seconds so an unresponsive broker cannot delay
+speaker monitoring or reconnection. At most one publish job per speaker runs
+at a time; a later maintenance pass retries the latest battery state if a
+publish is still in progress.
 
 ## Multiple speakers
 
