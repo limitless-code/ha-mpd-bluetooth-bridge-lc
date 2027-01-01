@@ -11,7 +11,7 @@ configuration:
     name: Speaker name
     description: >-
       Name of the primary speaker, shown for its native media_player and
-      its MPD output. Does not affect functionality.
+      its MPD and Sendspin outputs. Does not affect functionality.
   reconnect_interval:
     name: Reconnect check interval (seconds)
     description: >-
@@ -24,6 +24,12 @@ configuration:
       provider. The Bluetooth connection and the native media_player
       output are unaffected either way; turn this off if you only want
       the native media_player and don't use Music Assistant.
+  enable_sendspin:
+    name: Enable Music Assistant Sendspin player
+    description: >-
+      Advertise each configured speaker as a Sendspin player for Music
+      Assistant. Requires the Sendspin player provider to be configured
+      in Music Assistant.
   default_volume:
     name: Default volume (%)
     description: >-

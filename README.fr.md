@@ -1,7 +1,7 @@
 # Bluetooth Audio Bridge
 
 Un add-on Home Assistant (HAOS) qui connecte n'importe quelle enceinte
-Bluetooth A2DP appairée avec l'hôte et l'expose de deux façons :
+Bluetooth A2DP appairée avec l'hôte et l'expose de trois façons :
 
 1. Une **entité `media_player` native** (DLNA/UPnP), utilisable
    directement depuis des automatisations, des scripts, ou n'importe
@@ -10,8 +10,10 @@ Bluetooth A2DP appairée avec l'hôte et l'expose de deux façons :
    cette même enceinte à [Music Assistant](https://www.music-assistant.io/)
    via son fournisseur natif **MPD Players** (l'objectif d'origine de cet
    add-on).
+3. Un **lecteur Sendspin optionnel pour Music Assistant**, découvert par
+   son fournisseur Sendspin et dirigé directement vers l'enceinte.
 
-Les deux peuvent tourner en même temps sur la même enceinte.
+Les sorties DLNA, MPD et Sendspin peuvent tourner en même temps.
 
 *[Read in English](README.md)*
 
@@ -22,9 +24,8 @@ physique (jack/HDMI), jamais les périphériques Bluetooth appairés
 dynamiquement avec l'hôte. Home Assistant n'a pas non plus de mécanisme
 natif pour transformer "une enceinte Bluetooth appairée avec l'hôte" en
 entité `media_player`. Cet add-on comble les deux manques : il expose
-l'enceinte comme une vraie entité `media_player`, et, si vous utilisez
-aussi Music Assistant, garde le pont MPD d'origine disponible comme
-sortie secondaire optionnelle.
+l'enceinte comme une vraie entité `media_player` et fournit des sorties
+MPD et Sendspin facultatives pour Music Assistant.
 
 ## Fonctionnement
 
@@ -38,6 +39,12 @@ sortie secondaire optionnelle.
   génère `/etc/mpd.conf`, connecte l'enceinte via `bluetoothctl`, puis
   démarre MPD. Le fournisseur "MPD Players" de Music Assistant s'y
   connecte via le port standard du protocole MPD (`6600/tcp`).
+- **Lecteur Sendspin optionnel** (`enable_sendspin`, désactivé par
+  défaut) : `sendspin-cli` annonce chaque enceinte configurée au
+  fournisseur Sendspin de Music Assistant et dirige son audio vers son
+  sink PulseAudio. Son identité est conservée entre les redémarrages de
+  l'add-on ; le lecteur est arrêté quand l'enceinte est déconnectée ou en
+  pause.
 - **Page d'appairage** (ingress Home Assistant, ouverte par **Ouvrir
   l'interface utilisateur web** ou depuis un panneau **Bluetooth Audio**
   facultatif dans la barre latérale) : une petite page web servie par `httpd`
@@ -69,11 +76,10 @@ utilise directement la pile réseau de l'hôte, le même niveau d'accès que
 des add-ons comme Tailscale ou Terminal & SSH.
 
 **Pourquoi c'est nécessaire** : le `media_player` natif repose sur SSDP
-(un protocole de découverte basé sur le multicast) pour être trouvé
-automatiquement par Home Assistant. Le trafic multicast ne traverse pas
-correctement le réseau bridge par défaut de Docker : le réseau hôte est
-une exigence du protocole DLNA/UPnP lui-même, pas un choix de confort
-propre à ce projet.
+et le lecteur Sendspin sur mDNS (des protocoles de découverte multicast).
+Le trafic multicast ne traverse pas correctement le réseau bridge par
+défaut de Docker : le réseau hôte est nécessaire à leur découverte
+automatique.
 
 **Conséquence concrète** : pendant qu'il tourne, cet add-on est visible
 sur (et peut voir) tout votre réseau local, pas seulement les ports qu'il
@@ -95,8 +101,8 @@ moyen d'obtenir la découverte automatique DLNA/UPnP sans `host_network`.
   encore la [procédure manuelle](#appairage-manuel-solution-de-repli),
   qui demande un accès terminal à l'hôte.
 - [Music Assistant](https://www.music-assistant.io/) n'est nécessaire que
-  si vous comptez utiliser la sortie MPD optionnelle (`enable_mpd`). Le
-  `media_player` natif fonctionne sans lui.
+  si vous comptez utiliser une sortie optionnelle (`enable_mpd` ou
+  `enable_sendspin`). Le `media_player` natif fonctionne sans lui.
 
 ## Appairer votre enceinte (première installation)
 
@@ -264,15 +270,25 @@ qu'à confirmer l'ajout.
    rejoindre un autre conteneur via l'IP externe de l'hôte (limitation
    Docker classique dite "hairpin NAT"). Seul le nom d'hôte interne
    fonctionne de façon fiable.
+6. **Pour utiliser la sortie Sendspin**, définissez `enable_sendspin` à
+   `true` dans l'onglet **Configuration** de l'add-on, puis redémarrez-le.
+   Dans Music Assistant, vérifiez que le fournisseur de lecteurs
+   **Sendspin** est configuré une seule fois (**Paramètres → Fournisseurs
+   de lecteurs → Add a player provider → Sendspin** s'il n'est pas déjà
+   présent). Music Assistant découvre un lecteur Sendspin distinct pour
+   chaque enceinte configurée ; redémarrer l'add-on ne crée pas de doublon.
+   Cette sortie utilise le fournisseur Sendspin, pas l'adresse des
+   serveurs MPD du fournisseur MPD Players.
 
 ## Configuration
 
 | Option | Description | Défaut |
 |---|---|---|
 | `bluetooth_mac` | Adresse MAC de l'enceinte Bluetooth principale (format `AA:BB:CC:DD:EE:FF`). Remplie automatiquement quand vous choisissez une enceinte sur la page d'appairage ; laissez-la vide lors d'une première installation pour démarrer en mode configuration (page d'appairage uniquement). | *(vide)* |
-| `speaker_name` | Nom cosmétique des sorties (MPD et le nom affiché du `media_player`). | `Bluetooth Speaker` |
+| `speaker_name` | Nom cosmétique des sorties (MPD et nom affiché du `media_player` ; Sendspin ajoute `(Sendspin)`). | `Bluetooth Speaker` |
 | `reconnect_interval` | Secondes entre les cycles de maintenance plus lents, dont les tentatives de reconnexion et les mises à jour de batterie (10-300). Les vérifications rapides de connexion et du flux continuent toutes les 3 secondes. | `30` |
 | `enable_mpd` | Démarre ou non le serveur MPD. La connexion Bluetooth et le `media_player` natif ne sont pas affectés dans un cas comme dans l'autre ; désactivez cette option si vous ne voulez que le `media_player` natif et n'utilisez pas Music Assistant. | `true` |
+| `enable_sendspin` | Annonce chaque enceinte configurée comme lecteur Sendspin dans Music Assistant. Configurez son fournisseur Sendspin ; le lecteur est découvert automatiquement lorsque l'enceinte est connectée. | `false` |
 | `default_volume` | Volume (%) restauré automatiquement si le sink PulseAudio de l'enceinte est détecté muet ou à 0% (sinon reste silencieux indéfiniment, y compris après un redémarrage). N'écrase jamais un volume que vous avez choisi tant qu'il n'est pas à 0%. | `70` |
 | `renderer_volume` | Niveau de volume (tel qu'affiché par le curseur du `media_player` dans Home Assistant) auquel le `media_player` de chaque enceinte démarre, à chaque démarrage de l'add-on ou reconnexion de l'enceinte. `100` garde l'ancien comportement (il repartait toujours à 100). À ne pas confondre avec `default_volume`, qui ne concerne que le sink PulseAudio de l'enceinte. | `100` |
 | `extra_speakers` | Liste optionnelle d'enceintes supplémentaires (`mac` + `name` chacune), ajoutables directement depuis l'onglet Configuration. Voir [Plusieurs enceintes](#plusieurs-enceintes). | *(vide)* |
@@ -296,9 +312,26 @@ L'entité reflète l'état réel de la connexion Bluetooth de l'enceinte :
 elle passe **indisponible** pendant que l'enceinte est déconnectée, au
 lieu de rester affichée "idle" comme si de rien n'était, et revient une
 fois la reconnexion faite. Ça ne concerne que ce `media_player` natif ;
-la sortie MPD optionnelle n'a pas d'équivalent, MPD étant le processus
-principal de l'add-on, qu'on ne peut pas arrêter puis relancer de la même
-façon.
+le lecteur Sendspin devient lui aussi indisponible pendant la déconnexion.
+Le serveur MPD optionnel reste le processus principal de l'add-on, qu'on ne
+peut pas arrêter puis relancer de la même façon.
+
+## Lecteur Sendspin Music Assistant
+
+Définissez `enable_sendspin` à `true` dans la configuration de l'add-on et
+redémarrez-le. Music Assistant doit avoir son fournisseur de lecteurs
+**Sendspin** configuré ; ajoutez-le une seule fois s'il n'est pas déjà
+présent. Music Assistant découvre alors automatiquement le lecteur
+Sendspin de chaque enceinte configurée. Son nom reprend celui de
+l'enceinte, suivi de `(Sendspin)` ; son identité est conservée entre les
+redémarrages et il devient indisponible pendant une déconnexion ou une
+pause. Aucun nom d'hôte ni port MPD n'est nécessaire.
+
+Sendspin est indépendant de l'entité DLNA native et de la sortie MPD. Il
+peut être activé en parallèle des deux ; désactivez `enable_sendspin` pour
+cesser d'annoncer ces lecteurs. Si un code d'appairage est affiché dans le
+journal de l'add-on lors de la première connexion, saisissez-le dans
+Music Assistant.
 
 ### Pourcentage de batterie
 

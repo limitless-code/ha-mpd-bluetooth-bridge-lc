@@ -14,7 +14,7 @@ name: "Bluetooth Audio Bridge"
 # Ancien nom : "Bluetooth Speaker MPD Bridge" (ancien nom encore avant :
 # "MPD JBL Bridge").
 
-version: "2.5.6-beta-4"
+version: "2.5.6-beta-5"
 # Version de l'add-on. À incrémenter à chaque modification si on veut
 # que le Supervisor propose une "mise à jour" plus tard.
 # Bump en 2.5.6-beta-2 : cache court des états Bluetooth, actualisation moins
@@ -22,6 +22,7 @@ version: "2.5.6-beta-4"
 # (voir CHANGELOG).
 # Bump en 2.5.6-beta-3 : niveau de journalisation configurable.
 # Bump en 2.5.6-beta-4 : publications MQTT batterie en arrière-plan.
+# Bump en 2.5.6-beta-5 : lecteur Sendspin Music Assistant facultatif.
 # Bump en 2.0.0 : changement de nom/slug (rupture de compatibilité pour
 # quiconque avait déjà installé la v1 sous l'ancien slug "mpd_jbl_bridge").
 # Bump en 2.0.1 : correctif du profil audio PulseAudio (voir CHANGELOG).
@@ -80,7 +81,7 @@ slug: "bluetooth_audio_bridge"
 # bloquait "mpd_bluetooth_bridge" sur un très vieux build (voir le journal
 # du projet dans le vault pour le détail).
 
-description: "Connect any Bluetooth speaker to Home Assistant as a native media_player, with optional MPD/Music Assistant support."
+description: "Connect Bluetooth speakers to Home Assistant as native media_players, with optional MPD and Music Assistant Sendspin players."
 # En anglais : c'est ce texte qui s'affiche dans le magasin d'add-ons HA,
 # dont l'audience est la communauté internationale, pas seulement toi.
 
@@ -131,9 +132,9 @@ host_dbus: true
 # --- Réseau ---
 host_network: true
 # Nécessaire pour le media_player natif (DLNA/UPnP, voir gmediarender dans
-# run.sh) : la découverte automatique par Home Assistant repose sur SSDP,
-# un protocole multicast qui ne traverse pas correctement le réseau bridge
-# isolé de Docker. Avec host_network, le conteneur utilise directement la
+# run.sh) et pour la découverte Sendspin (mDNS) : ces protocoles multicast
+# ne traversent pas correctement le réseau bridge isolé de Docker. Avec
+# host_network, le conteneur utilise directement la
 # pile réseau de l'hôte — l'add-on voit (et est visible sur) tout le réseau
 # local, pas seulement les ports explicitement mappés. Conséquence directe :
 # la table "ports" ci-dessous devient purement documentaire (host_network
@@ -192,6 +193,7 @@ options:
   speaker_name: "Bluetooth Speaker"
   reconnect_interval: 30
   enable_mpd: true
+  enable_sendspin: false
   default_volume: 70
   renderer_volume: 100
   extra_speakers: []
@@ -205,8 +207,11 @@ options:
   # d'appairage, qui remplit ce champ elle-même. Avant 2.4.0, ce champ
   # était obligatoire et devait être rempli à la main avant de démarrer.
   # enable_mpd par défaut à true : préserve le comportement actuel (musique
-  # via MPD/Music Assistant) pour quiconque utilise déjà ce chemin — le
-  # media_player natif à venir (Phase 2) sera un ajout, pas un remplacement.
+  # via MPD/Music Assistant) pour quiconque utilise déjà ce chemin.
+  # Le media_player natif et le lecteur Sendspin facultatif sont additifs,
+  # pas des remplacements de ce chemin MPD existant.
+  # enable_sendspin par défaut à false : le nouveau lecteur Sendspin est
+  # facultatif et ne change pas les installations existantes.
   # default_volume à 70 : valeur de repli raisonnable, ni inaudible ni trop
   # fort d'office (voir schema et run.sh pour son usage exact).
   # extra_speakers vide par défaut (2.3.0, multi-enceintes) : purement
@@ -233,8 +238,8 @@ schema:
   # Home Assistant (sinon le formulaire la signalerait comme obligatoire).
 
   speaker_name: "str"
-  # Nom cosmétique affiché côté MPD pour cette sortie audio (n'affecte pas
-  # le fonctionnement, juste la lisibilité si on a plusieurs sorties MPD).
+  # Nom cosmétique affiché pour les sorties liées à cette enceinte, sans
+  # effet sur le fonctionnement.
 
   reconnect_interval: "int(10,300)"
   # Intervalle (en secondes) entre deux vérifications de la connexion
@@ -243,9 +248,15 @@ schema:
   # une coupure).
 
   enable_mpd: "bool"
-  # Permet de désactiver complètement le serveur MPD (ex: si seul le futur
-  # media_player natif est souhaité). L'enceinte reste connectée en
-  # Bluetooth dans les deux cas ; seul le lancement de MPD est conditionné.
+  # Permet de désactiver complètement le serveur MPD (ex: si seul le
+  # media_player natif ou le lecteur Sendspin est souhaité). L'enceinte
+  # reste connectée en Bluetooth dans les deux cas ; seul le lancement de
+  # MPD est conditionné.
+
+  enable_sendspin: "bool"
+  # Lance un lecteur Sendspin distinct pour chaque enceinte configurée,
+  # découvert automatiquement par le fournisseur Sendspin de Music Assistant.
+  # Désactivé par défaut pour préserver le comportement existant.
 
   default_volume: "int(1,100)"
   # Volume (%) restauré automatiquement sur le sink PulseAudio de l'enceinte

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.6-beta-5
+- Added an optional Music Assistant Sendspin player for each configured
+  Bluetooth speaker. Enable it with `enable_sendspin`; Music Assistant
+  discovers the player through its Sendspin provider. The player keeps a
+  stable identity across restarts and is stopped while its speaker is
+  disconnected or paused.
+- Sendspin is disabled by default, so existing installations keep their
+  current behavior.
+
 ## 2.5.6-beta-4
 - Battery MQTT publishes now run in the background so an unresponsive broker
   cannot delay Bluetooth, audio, or reconnection checks. Each publish also

@@ -1,7 +1,7 @@
 # Bluetooth Audio Bridge
 
 A Home Assistant (HAOS) add-on that connects any Bluetooth A2DP speaker
-paired with the host and exposes it two ways:
+paired with the host and exposes it three ways:
 
 1. A **native `media_player` entity** (DLNA/UPnP), usable directly from
    automations, scripts, or any Home Assistant integration, no music
@@ -10,8 +10,10 @@ paired with the host and exposes it two ways:
    same speaker to [Music Assistant](https://www.music-assistant.io/) via
    its built-in **MPD Players** provider (the original purpose of this
    add-on).
+3. An **optional Music Assistant Sendspin player**, discovered by Music
+   Assistant's Sendspin provider and routed directly to the speaker.
 
-Both can run at the same time on the same speaker.
+The DLNA, MPD, and Sendspin outputs can run at the same time.
 
 *[Lire en français](README.fr.md)*
 
@@ -22,8 +24,8 @@ The audio output picker on HAOS add-ons only lists physical hardware
 the host. Home Assistant also has no built-in way to turn "a Bluetooth
 speaker paired with the host" into a `media_player` entity on its own.
 This add-on fills both gaps: it exposes the speaker as a real
-`media_player` entity, and, if you also use Music Assistant, keeps the
-original MPD bridge available as an optional second output.
+`media_player` entity and provides optional MPD and Sendspin outputs for
+Music Assistant.
 
 ## How it works
 
@@ -36,6 +38,11 @@ original MPD bridge available as an optional second output.
   speaker's MAC address, connects the speaker via `bluetoothctl`, then
   starts MPD. Music Assistant's "MPD Players" provider connects to it
   over the standard MPD protocol port (`6600/tcp`).
+- **Optional Sendspin player** (`enable_sendspin`, off by default):
+  `sendspin-cli` advertises each configured speaker to Music Assistant's
+  Sendspin provider and routes its audio to that speaker's PulseAudio sink.
+  The player keeps its identity across add-on restarts and is stopped while
+  its speaker is disconnected or paused.
 - **Pairing page** (Home Assistant ingress, opened with **Open Web UI** or
   from an optional **Bluetooth Audio** sidebar panel): a small web page
   served by busybox `httpd`, with shell
@@ -50,7 +57,7 @@ original MPD bridge available as an optional second output.
 - Bluetooth status responses are briefly cached to avoid redundant queries.
   The pairing page polls approximately every 10 seconds while visible and
   every 30 seconds while hidden, then refreshes immediately when visible again.
-- Both outputs share the same PulseAudio sink and can run simultaneously;
+- All outputs use the same PulseAudio sink and can run simultaneously;
   PulseAudio mixes multiple clients on one sink natively.
 
 ## Network access (`host_network`), please read before installing
@@ -60,11 +67,10 @@ not run inside Docker's isolated bridge network: it uses the host's
 network stack directly, the same level of access as add-ons like
 Tailscale or Terminal & SSH.
 
-**Why it's needed**: the native `media_player` relies on SSDP (a
-multicast-based discovery protocol) for Home Assistant to find it
-automatically. Multicast traffic doesn't reliably cross Docker's default
-bridge network, so host networking is a requirement of the DLNA/UPnP
-protocol itself, not a convenience choice made for this project.
+**Why it's needed**: the native `media_player` relies on SSDP and the
+Sendspin player on mDNS (both multicast-based discovery protocols).
+Multicast traffic doesn't reliably cross Docker's default bridge network,
+so host networking is required for automatic discovery.
 
 **What that means in practice**: while running, this add-on is visible
 on, and can see, your entire local network, not only the ports it
@@ -85,8 +91,8 @@ DLNA/UPnP discovery working without `host_network`.
   [manual procedure](#manual-pairing-fallback), which requires terminal
   access to the host.
 - [Music Assistant](https://www.music-assistant.io/) is only needed if
-  you plan to use the optional MPD output (`enable_mpd`). The native
-  `media_player` works without it.
+  you plan to use either optional Music Assistant output (`enable_mpd` or
+  `enable_sendspin`). The native `media_player` works without it.
 
 ## Pairing your speaker (first-time setup)
 
@@ -235,15 +241,24 @@ with this repository's URL pre-filled, just confirm to add it.
    container generally can't reach another container through the host's
    own external IP (a classic Docker "hairpin NAT" limitation). Only the
    internal hostname works reliably.
+6. **If you want the Sendspin output**, set `enable_sendspin` to `true` in
+   the add-on's **Configuration** tab and restart it. In Music Assistant,
+   make sure the **Sendspin** player provider is configured once
+   (**Settings → Player providers → Add a player provider → Sendspin** if
+   it is not already there). Music Assistant discovers a separate Sendspin
+   player for each configured speaker; restarting the add-on does not
+   create duplicate players. This output needs Music Assistant's Sendspin
+   provider, not the MPD Servers address used by the MPD provider.
 
 ## Configuration
 
 | Option | Description | Default |
 |---|---|---|
 | `bluetooth_mac` | MAC address of the primary Bluetooth speaker (format `AA:BB:CC:DD:EE:FF`). Filled in automatically when you pick a speaker on the pairing page; leave empty on a first install to start in setup mode (pairing page only). | *(empty)* |
-| `speaker_name` | Cosmetic label for the outputs (MPD and the `media_player` friendly name). | `Bluetooth Speaker` |
+| `speaker_name` | Cosmetic label for the outputs (MPD and the `media_player` friendly name; Sendspin appends `(Sendspin)`). | `Bluetooth Speaker` |
 | `reconnect_interval` | Seconds between slower maintenance cycles, including reconnect attempts and battery updates (10-300). Quick connection and stream checks still run every 3 seconds. | `30` |
 | `enable_mpd` | Whether to start the MPD server. The Bluetooth connection and the native `media_player` are unaffected either way; turn this off if you only want the native `media_player` output and don't use Music Assistant. | `true` |
+| `enable_sendspin` | Whether to advertise each configured speaker as a Music Assistant Sendspin player. Configure the Sendspin player provider in Music Assistant; the player is discovered automatically while its speaker is connected. | `false` |
 | `default_volume` | Volume (%) automatically restored if the speaker's PulseAudio sink is ever found muted or at 0% (otherwise stays silent indefinitely, even across reboots). Never overrides a volume you've deliberately set as long as it isn't 0%. | `70` |
 | `renderer_volume` | Volume level (as shown by the volume slider of the `media_player` in Home Assistant) each speaker's `media_player` starts at, every time the add-on starts or the speaker reconnects. `100` keeps the previous behavior (it used to start at 100 every time). Not the same as `default_volume`, which only concerns the speaker's PulseAudio sink. | `100` |
 | `extra_speakers` | Optional list of additional speakers (`mac` + `name` each), editable straight from the Configuration tab. See [Multiple speakers](#multiple-speakers). | *(empty)* |
@@ -264,9 +279,25 @@ using the `tts.speak` or `media_player.play_media` service with
 The entity reflects the speaker's actual Bluetooth connection: it goes
 **unavailable** while the speaker is disconnected, instead of staying
 "idle" as if nothing was wrong, and comes back once it reconnects. This
-only applies to this native `media_player`; the optional MPD output
-doesn't have an equivalent, since MPD is the add-on's main process and
-can't be stopped and restarted the same way.
+only applies to this native `media_player`. The Sendspin player also
+becomes unavailable while disconnected; the optional MPD server remains
+the add-on's main process and can't be stopped and restarted the same way.
+
+## Music Assistant Sendspin player
+
+Set `enable_sendspin` to `true` in the add-on configuration and restart
+the add-on. Music Assistant must have its **Sendspin** player provider
+configured; add that provider once if it is not already present. Music
+Assistant then discovers the add-on's Sendspin player automatically for
+each configured speaker. The player is named after the speaker with
+`(Sendspin)` appended, retains its identity across restarts, and becomes
+unavailable while the speaker is disconnected or paused. No server
+hostname or MPD port is needed.
+
+Sendspin is independent of the native DLNA entity and MPD output. It can
+be enabled alongside either or both; turn `enable_sendspin` off to stop
+advertising these players. The first connection may require confirming a
+pairing code; if one is shown, enter it in Music Assistant.
 
 ### Battery percentage
 

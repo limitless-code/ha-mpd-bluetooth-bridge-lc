@@ -87,6 +87,34 @@ RUN apk add --no-cache --virtual .gmrender-build-deps \
 # "gmediarender" compilé et installé (make install) — elles ne servent plus
 # à l'exécution et alourdiraient l'image pour rien.
 
+# --- Compilation de sendspin-cli (lecteur Music Assistant Sendspin) ---
+# Le lecteur annonce chaque enceinte comme cible Sendspin sur le réseau local.
+# Il est compilé depuis une version épinglée pour utiliser les bibliothèques
+# PulseAudio et mDNS de l'image Alpine (les binaires amont ciblent glibc).
+RUN apk add --no-cache --virtual .sendspin-build-deps \
+        build-base cmake pkgconf git pulseaudio-dev avahi-dev \
+    && apk add --no-cache libpulse avahi-compat-libdns_sd \
+    && git clone --depth 1 --branch v1.0.1 https://github.com/Sendspin/sendspin-cpp-cli.git /tmp/sendspin-cpp-cli \
+    && cmake -S /tmp/sendspin-cpp-cli -B /tmp/sendspin-cpp-cli/build \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DSENDSPIN_CLI_WITH_TUI=OFF \
+        -DSENDSPIN_CLI_WITH_ALSA=OFF \
+        -DSENDSPIN_CLI_WITH_PORTAUDIO=OFF \
+        -DSENDSPIN_CLI_WITH_PULSE=ON \
+        -DSENDSPIN_CLI_WITH_PIPEWIRE=OFF \
+        -DSENDSPIN_ENABLE_PLAYER=ON \
+        -DSENDSPIN_ENABLE_METADATA=ON \
+        -DSENDSPIN_ENABLE_CONTROLLER=ON \
+        -DSENDSPIN_ENABLE_SOURCE=ON \
+        -DSENDSPIN_ENABLE_COLOR=OFF \
+        -DSENDSPIN_ENABLE_ARTWORK=OFF \
+        -DSENDSPIN_ENABLE_VISUALIZER=OFF \
+    && cmake --build /tmp/sendspin-cpp-cli/build --parallel "$(nproc)" \
+    && install -D -m 0755 /tmp/sendspin-cpp-cli/build/sendspin-cli /usr/local/bin/sendspin-cli \
+    && install -D -m 0644 /tmp/sendspin-cpp-cli/LICENSE /usr/local/share/licenses/sendspin-cli/LICENSE \
+    && rm -rf /tmp/sendspin-cpp-cli \
+    && apk del .sendspin-build-deps
+
 # --- Copie de nos fichiers dans l'image ---
 COPY run.sh /run.sh
 COPY mpd.conf.template /etc/mpd.conf.template

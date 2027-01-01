@@ -59,6 +59,13 @@ ENABLE_MPD=$(bashio::config 'enable_mpd')
 # nécessaire dans tous les cas — seule la génération de mpd.conf et le
 # lancement de MPD (étapes 3 et 6) sont conditionnés par cette option.
 
+ENABLE_SENDSPIN=$(bashio::config 'enable_sendspin')
+# Facultatif et désactivé par défaut : démarre un lecteur Sendspin par
+# enceinte configurée dans monitor_speaker, à côté du renderer DLNA.
+if [[ "${ENABLE_SENDSPIN}" == "null" ]] || ! bashio::var.has_value "${ENABLE_SENDSPIN}"; then
+    ENABLE_SENDSPIN=false
+fi
+
 DEFAULT_VOLUME=$(bashio::config 'default_volume')
 # Volume (%) restauré automatiquement si le sink PulseAudio de l'enceinte
 # est détecté muet ou à 0% (voir ensure_audio_sink, étape 4bis). Par défaut
@@ -182,6 +189,10 @@ if ! bashio::config.has_value 'bluetooth_mac'; then
 fi
 
 bashio::log.info "Target speaker: ${SPEAKER_NAME} (${BT_MAC})"
+if bashio::var.true "${ENABLE_SENDSPIN}" && ! command -v sendspin-cli >/dev/null 2>&1; then
+    bashio::log.error "enable_sendspin is true, but sendspin-cli is not installed in the add-on image."
+    exit 1
+fi
 
 # --- 1bis. Enceintes supplémentaires (multi-enceintes, 2.3.0) ---
 # `extra_speakers` est une liste optionnelle d'objets {mac, name} (voir
@@ -213,7 +224,9 @@ fi
 # l'autre en cours de route.
 SPEAKERS_UUID=()
 SPEAKERS_PORT=()
+SENDSPIN_PORTS=()
 used_ports=()
+used_sendspin_ports=()
 for i in "${!SPEAKERS_MAC[@]}"; do
     mac_hash=$(echo -n "${SPEAKERS_MAC[i]}" | md5sum | cut -c1-32)
     SPEAKERS_UUID+=("${mac_hash:0:8}-${mac_hash:8:4}-${mac_hash:12:4}-${mac_hash:16:4}-${mac_hash:20:12}")
@@ -227,6 +240,16 @@ for i in "${!SPEAKERS_MAC[@]}"; do
     fi
     used_ports+=("${port}")
     SPEAKERS_PORT+=("${port}")
+    if ((i == 0)); then
+        sendspin_port=8928
+    else
+        sendspin_port=$((40000 + 16#${mac_hash:0:4} % 9000))
+        while [[ " ${used_sendspin_ports[*]} " == *" ${sendspin_port} "* ]]; do
+            sendspin_port=$((sendspin_port + 1))
+        done
+    fi
+    used_sendspin_ports+=("${sendspin_port}")
+    SENDSPIN_PORTS+=("${sendspin_port}")
 done
 
 # --- 2. Calcul du nom du sink PulseAudio correspondant ---
@@ -525,8 +548,9 @@ publish_battery_state() {
 # autre côté logique applicative (la contention possible reste au niveau du
 # radio Bluetooth physique lui-même, voir vault : test du 2026-09-06).
 monitor_speaker() {
-    local mac="$1" name="$2" sink="$3" card="$4" uuid="$5" port="$6"
+    local mac="$1" name="$2" sink="$3" card="$4" uuid="$5" port="$6" sendspin_port="$7"
     local info renderer_pid="" sink_present=0 sink_lost=0
+    local sendspin_pid="" sendspin_state_dir="/data/sendspin/${uuid}"
     local battery_initialized=0 battery_publish_pid=""
     local bt_info_cache="" bt_info_cache_at=-999
     # renderer_pid est une variable LOCALE à cette fonction : chaque appel de
@@ -653,10 +677,13 @@ monitor_speaker() {
         sinks=$(pactl list short sinks 2>/dev/null) || return 0
         if awk -v s="${sink}" '$2 == s { found = 1 } END { exit !found }' <<<"${sinks}"; then
             sink_present=1
+            if ! is_paused && is_connected; then
+                start_sendspin
+            fi
             # Sortie revenue après une coupure : renderer relancé tout de
             # suite, sans attendre le prochain passage lent.
             if [ "${sink_lost}" = 1 ] && ! is_paused && is_connected; then
-                start_renderer
+                start_outputs
                 ensure_audio_sink "${sink}" "${card}"
             fi
         elif [ "${sink_present}" = 1 ]; then
@@ -670,9 +697,12 @@ monitor_speaker() {
     # commande pour supprimer un flux seul, et le couper par le volume ou le
     # mute serait mémorisé pour la lecture suivante (module-stream-restore).
     cut_renderer() {
-        [ -n "${renderer_pid}" ] && kill -0 "${renderer_pid}" 2>/dev/null || return 0
+        if { [ -z "${renderer_pid}" ] || ! kill -0 "${renderer_pid}" 2>/dev/null; } \
+            && { [ -z "${sendspin_pid}" ] || ! kill -0 "${sendspin_pid}" 2>/dev/null; }; then
+            return 0
+        fi
         bashio::log.warning "The audio output of ${name} disappeared, cutting its playback." || true
-        stop_renderer
+        stop_outputs
         sink_lost=1
     }
 
@@ -723,12 +753,52 @@ monitor_speaker() {
         renderer_pid=""
     }
 
+    start_sendspin() {
+        bashio::var.true "${ENABLE_SENDSPIN}" || return 0
+        [ "${sink_present}" -eq 1 ] || return 0
+        if [ -n "${sendspin_pid}" ] && kill -0 "${sendspin_pid}" 2>/dev/null; then
+            return 0
+        fi
+        mkdir -p "${sendspin_state_dir}" || {
+            bashio::log.error "Cannot create Sendspin state directory for ${name}: ${sendspin_state_dir}." || true
+            return 0
+        }
+        bashio::log.info "Starting the Music Assistant Sendspin player for ${name} (port=${sendspin_port})..." || true
+        sendspin-cli \
+            --name "${name} (Sendspin)" \
+            --output "pulse:${sink}" \
+            --state-dir "${sendspin_state_dir}" \
+            --port "${sendspin_port}" \
+            --no-control \
+            > >(awk -v tag="[${name} Sendspin]" '{ print tag, $0; fflush() }') 2>&1 &
+        sendspin_pid=$!
+    }
+
+    stop_sendspin() {
+        if [ -n "${sendspin_pid}" ] && kill -0 "${sendspin_pid}" 2>/dev/null; then
+            kill "${sendspin_pid}" 2>/dev/null || true
+            wait "${sendspin_pid}" 2>/dev/null || true
+            bashio::log.warning "Stopped the Sendspin player for ${name} while disconnected or paused." || true
+        fi
+        sendspin_pid=""
+    }
+
+    start_outputs() {
+        start_renderer
+        start_sendspin
+    }
+
+    stop_outputs() {
+        stop_renderer
+        stop_sendspin
+    }
+
     # Démarrage initial : on vérifie l'état réel plutôt que de supposer que
     # la connexion faite plus haut (avant le lancement de cette boucle en
     # tâche de fond) a réussi — une enceinte éteinte au démarrage de l'add-on
     # ne doit pas se voir attribuer un renderer qui tournerait dans le vide.
     if is_connected; then
-        start_renderer
+        start_outputs
     else
         bashio::log.warning "${name} not connected at startup, DLNA renderer not started yet." || true
     fi
@@ -783,7 +853,7 @@ monitor_speaker() {
                 down_ticks=$((down_ticks + 1))
                 if [ "${down_ticks}" -ge 2 ]; then
                     down_ticks=0
-                    stop_renderer
+                    stop_outputs
                 fi
             fi
         else
@@ -797,7 +867,7 @@ monitor_speaker() {
         # "indisponible", comme pour une enceinte éteinte), ni vérification
         # du sink PulseAudio qui n'existe plus tant que l'enceinte est lâchée.
         if is_paused; then
-            stop_renderer
+            stop_outputs
             refresh_battery
             continue
         fi
@@ -810,17 +880,17 @@ monitor_speaker() {
             # Reconnectée depuis le dernier passage (ou renderer mort tout
             # seul, ex. crash de gmediarender) : le relancer.
             if [ -z "${renderer_pid}" ] || ! kill -0 "${renderer_pid}" 2>/dev/null; then
-                start_renderer
+                start_outputs
             fi
         else
             bashio::log.warning "${name} disconnected, attempting to reconnect..." || true
-            stop_renderer
+            stop_outputs
             invalidate_bt_info
             connect_speaker "${mac}" "${name}" || true
             sleep 2
             invalidate_bt_info
             if is_connected; then
-                start_renderer
+                start_outputs
             fi
         fi
         # Vérifié à chaque passage, pas seulement après une reconnexion :
@@ -837,7 +907,8 @@ for i in "${!SPEAKERS_MAC[@]}"; do
         "$(sink_for_mac "${SPEAKERS_MAC[i]}")" \
         "$(card_for_mac "${SPEAKERS_MAC[i]}")" \
         "${SPEAKERS_UUID[i]}" \
-        "${SPEAKERS_PORT[i]}" &
+        "${SPEAKERS_PORT[i]}" \
+        "${SENDSPIN_PORTS[i]}" &
     # Le "&" final lance cette boucle en arrière-plan : le script continue
     # immédiatement à l'étape suivante sans attendre qu'elle se termine
     # (elle ne se termine jamais, c'est voulu) — une par enceinte.
@@ -879,7 +950,7 @@ if bashio::var.true "${ENABLE_MPD}"; then
     # le processus principal du conteneur au lieu de le laisser croire
     # que le conteneur s'est arrêté.
 else
-    bashio::log.info "enable_mpd is false: MPD not started, keeping the container alive for the Bluetooth connection and the native media_player (gmediarender, étape 5bis)."
+    bashio::log.info "enable_mpd is false: MPD not started, keeping the container alive for the Bluetooth connection, native media_player, and any enabled Sendspin player."
     exec tail -f /dev/null
     # Garde un processus au premier plan sans rien faire : la boucle de
     # surveillance Bluetooth (étape 5) et gmediarender (étape 5bis)
