@@ -242,7 +242,9 @@ with this repository's URL pre-filled, just confirm to add it.
    guessing). **Do not** use the host's LAN/Tailscale IP address here: a
    container generally can't reach another container through the host's
    own external IP (a classic Docker "hairpin NAT" limitation). Only the
-   internal hostname works reliably.
+   internal hostname works reliably. No port mapping needs to be configured
+   in the add-on: it uses host networking. Port 6600 is only used when
+   `enable_mpd` is on; with MPD disabled, there is no MPD server listening.
 6. **If you want the Sendspin output**, set `enable_sendspin` to `true` in
    the add-on's **Configuration** tab and restart it. In Music Assistant,
    make sure the **Sendspin** player provider is configured once

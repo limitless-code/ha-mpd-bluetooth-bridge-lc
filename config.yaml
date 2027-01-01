@@ -138,28 +138,16 @@ host_network: true
 # Nécessaire pour le media_player natif (DLNA/UPnP, voir gmediarender dans
 # run.sh) et pour la découverte Sendspin (mDNS) : ces protocoles multicast
 # ne traversent pas correctement le réseau bridge isolé de Docker. Avec
-# host_network, le conteneur utilise directement la
-# pile réseau de l'hôte — l'add-on voit (et est visible sur) tout le réseau
-# local, pas seulement les ports explicitement mappés. Conséquence directe :
-# la table "ports" ci-dessous devient purement documentaire (host_network
-# expose déjà tous les ports du conteneur tels quels, sans mapping Docker).
+# host_network, le conteneur utilise directement la pile réseau de l'hôte :
+# l'add-on voit (et est visible sur) tout le réseau local. Aucun mapping de port
+# d'add-on n'est nécessaire : le conteneur partage directement le réseau de
+# l'hôte. Le port MPD 6600 n'écoute que si enable_mpd est activé.
 
 services:
   - mqtt:want
 # Le broker MQTT configuré dans Home Assistant est utilisé automatiquement
 # s'il est disponible. `want` garde le broker facultatif ; mqtt_host permet
 # toujours de remplacer ses paramètres par ceux d'un broker externe.
-
-ports:
-  6600/tcp: 6600
-  # MPD écoute par défaut sur le port 6600 (protocole texte MPD).
-  # On l'expose tel quel pour que Music Assistant (fournisseur "MPD Players")
-  # puisse s'y connecter. Le port externe reste modifiable par l'utilisateur
-  # depuis l'onglet Réseau de l'add-on si besoin (mécanisme standard HAOS,
-  # rien à coder pour ça).
-
-ports_description:
-  6600/tcp: "MPD protocol port, used by Music Assistant to control playback."
 
 # --- Page d'appairage (ingress, 2.4.0) ---
 # Page web intégrée à Home Assistant pour scanner, appairer et choisir

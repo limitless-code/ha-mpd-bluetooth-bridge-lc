@@ -4,6 +4,9 @@
 - Removed the deprecated `build.yaml`; the Dockerfile now selects the
   matching Home Assistant base image from Supervisor's `BUILD_ARCH` build
   argument.
+- Removed the MPD port mapping from the add-on configuration. Because the
+  add-on uses host networking, no port mapping is needed; MPD listens on
+  port 6600 only when `enable_mpd` is enabled.
 
 ## 2.5.6-beta-7
 - Changed the beta defaults to native DLNA-only operation: MPD and Sendspin

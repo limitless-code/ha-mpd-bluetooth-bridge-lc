@@ -271,7 +271,10 @@ qu'à confirmer l'ajout.
    externe/LAN de l'hôte ici : un conteneur ne peut généralement pas
    rejoindre un autre conteneur via l'IP externe de l'hôte (limitation
    Docker classique dite "hairpin NAT"). Seul le nom d'hôte interne
-   fonctionne de façon fiable.
+   fonctionne de façon fiable. Aucun mappage de port n'est nécessaire dans
+   la configuration de l'add-on : il utilise le réseau de l'hôte. Le port
+   6600 n'est utilisé que si `enable_mpd` est activé ; lorsque MPD est
+   désactivé, aucun serveur MPD n'écoute sur ce port.
 6. **Pour utiliser la sortie Sendspin**, définissez `enable_sendspin` à
    `true` dans l'onglet **Configuration** de l'add-on, puis redémarrez-le.
    Dans Music Assistant, vérifiez que le fournisseur de lecteurs
