@@ -23,6 +23,12 @@ set -euo pipefail
 # (voir lib/bashio sur github.com/hassio-addons/bashio) et qu'aucune
 # variable de ce script n'est lue avant d'être assignée.
 
+LOG_LEVEL=$(bashio::config 'log_level')
+if [[ "${LOG_LEVEL}" == "null" ]] || ! bashio::var.has_value "${LOG_LEVEL}"; then
+    LOG_LEVEL=info
+fi
+bashio::log.level "${LOG_LEVEL}"
+
 mkdir -p /var/lib/mpd/playlists /var/lib/mpd/music
 # Recréé au démarrage du conteneur (pas seulement à la construction de
 # l'image) : sur le premier essai, MPD plantait avec "Failed to open

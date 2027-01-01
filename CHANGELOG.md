@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Added a configurable add-on log level, defaulting to `info`. Set it to
+  `debug` in the add-on configuration to see successful MQTT publish topics.
+
 ## 2.5.5
 - The pairing page now shows a Bluetooth-connected icon for connected
   speakers and a Bluetooth-off icon when they are disconnected or paused.

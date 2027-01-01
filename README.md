@@ -292,7 +292,8 @@ messages, so the entity and last known value survive a Home Assistant Core
 restart while availability reflects the speaker's current state. The entity
 can be renamed or customized from the
 Home Assistant UI. Successful MQTT publishes are logged at debug level by
-topic; credentials and message payloads are not logged. The startup offline
+topic; set the add-on's `log_level` option to `debug` to see them. Credentials
+and message payloads are not logged. The startup offline
 availability message is skipped when no MQTT broker is configured, so
 speakers without battery data do not trigger a broker warning.
 

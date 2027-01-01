@@ -183,6 +183,7 @@ panel_title: "Bluetooth Audio"
 # installation particulière n'est plus codé en dur dans le projet.
 
 options:
+  log_level: info
   bluetooth_mac: ""
   speaker_name: "Bluetooth Speaker"
   reconnect_interval: 30
@@ -213,6 +214,9 @@ options:
   # ci-dessous, pour utiliser un broker externe.
 
 schema:
+  log_level: "list(trace|debug|info|notice|warning|error|fatal|off)"
+  # Niveau des journaux Bashio, configuré dans l'interface de l'add-on.
+
   bluetooth_mac: "match(^(([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})?$)?"
   # Valide le format d'une adresse MAC Bluetooth (ex: AA:BB:CC:DD:EE:FF) et
   # affiche une erreur claire dans l'UI si l'utilisateur se trompe de format,
