@@ -404,8 +404,8 @@ anyone who tries it, positive or negative, is welcome via an issue.
 Nothing in this add-on is inherently Raspberry Pi-specific. Bluetooth
 (`bluetoothctl` over the host D-Bus) and audio (the Supervisor's shared
 PulseAudio server) are provided the same way by HAOS regardless of the
-underlying hardware. Multi-architecture images are built for `aarch64`,
-`amd64`, `armv7`, `armhf`, and `i386` (see `build.yaml`).
+underlying hardware. Multi-architecture images are built for `aarch64`
+and `amd64` (see `build.yaml`).
 
 That said, this has only been verified in real conditions on a Raspberry
 Pi 4, plus one community report on a **Chromebox** (x86, `amd64` image,

@@ -451,7 +451,7 @@ Rien dans cet add-on n'est intrinsèquement spécifique au Raspberry Pi. Le
 Bluetooth (`bluetoothctl` via le D-Bus de l'hôte) et l'audio (serveur
 PulseAudio partagé du Supervisor) sont fournis de la même façon par HAOS
 quel que soit le matériel sous-jacent. Des images multi-architecture sont
-construites pour `aarch64`, `amd64`, `armv7`, `armhf` et `i386` (voir
+construites pour `aarch64` et `amd64` (voir
 `build.yaml`).
 
 Ceci dit, seul le fonctionnement sur Raspberry Pi 4 a été vérifié en

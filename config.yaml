@@ -87,10 +87,7 @@ url: "https://github.com/dcybeldesign/ha-mpd-bluetooth-bridge"
 arch:
   - aarch64
   - amd64
-  - armv7
-  - armhf
-  - i386
-# Les 5 architectures supportées par les images de base officielles HA.
+# Les deux architectures que Home Assistant gère encore (plus de 32 bits).
 # Rien dans ce projet n'est spécifique au matériel Raspberry Pi : Bluetooth
 # (bluetoothctl/D-Bus) et audio (PulseAudio partagé du Supervisor) sont des
 # services fournis de la même façon par HAOS quel que soit le hardware.

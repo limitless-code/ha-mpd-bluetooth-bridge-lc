@@ -27,6 +27,8 @@
   a slow publish finishes.
 - Added a configurable add-on log level, defaulting to `info`. Set it to
   `debug` in the add-on configuration to see successful MQTT publish topics.
+- Removed the 32-bit architectures (`armv7`, `armhf`, `i386`), which Home
+  Assistant no longer supports.
 
 ## 2.5.4
 - When a speaker is switched off, its music is now cut within a fraction of a
