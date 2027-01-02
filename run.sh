@@ -287,7 +287,7 @@ BLUETOOTH_CARD=$(card_for_mac "${BT_MAC}")
 # dans cette version (voir schema de extra_speakers dans config.yaml pour
 # le détail de ce choix).
 
-bashio::log.debug "Computed PulseAudio sink: ${BLUETOOTH_SINK}"
+bashio::log.info "Computed PulseAudio sink: ${BLUETOOTH_SINK}"
 
 # --- 3. Génération du fichier mpd.conf final (si MPD activé) ---
 # On remplace ${BLUETOOTH_SINK} et ${SPEAKER_NAME} dans le modèle par les
@@ -739,14 +739,16 @@ monitor_speaker() {
             --uuid="${uuid}" \
             --port="${port}" \
             --logfile=stdout \
-            > >(awk -v tag="[${name}]" '/RelativeTimePosition/ { next } { print tag, $0; fflush() }') \
+            > >(awk '/RelativeTimePosition/ { next } { print }' | while IFS= read -r line; do bashio::log.debug "[${name}] ${line}"; done) \
             &
-        # Chaque ligne du journal du renderer porte le nom de son enceinte
+        ## Chaque ligne du journal du renderer porte le nom de son enceinte
         # (2.5.3, GitHub issue #13 : avec plusieurs enceintes, on ne savait pas
         # laquelle jouait quoi) et la position de lecture, une ligne par
-        # seconde, n'est plus écrite. awk s'arrête tout seul quand le renderer
-        # se termine. "$!" reste le PID de gmediarender (la substitution de
-        # processus est créée dans le sous-shell du "&"), utilisé plus haut.
+        # seconde, n'est plus écrite. Les lignes passent par bashio::log.debug,
+        # donc elles n'apparaissent que si log_level est debug ou trace. La
+        # boucle se termine toute seule quand le renderer se termine. "$!" reste
+        # le PID de gmediarender (la substitution de processus est créée dans
+        # le sous-shell du "&"), utilisé plus haut.
         renderer_pid=$!
         sink_lost=0
     }
