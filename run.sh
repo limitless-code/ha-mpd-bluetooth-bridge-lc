@@ -287,7 +287,7 @@ BLUETOOTH_CARD=$(card_for_mac "${BT_MAC}")
 # dans cette version (voir schema de extra_speakers dans config.yaml pour
 # le détail de ce choix).
 
-bashio::log.info "Computed PulseAudio sink: ${BLUETOOTH_SINK}"
+bashio::log.debug "Computed PulseAudio sink: ${BLUETOOTH_SINK}"
 
 # --- 3. Génération du fichier mpd.conf final (si MPD activé) ---
 # On remplace ${BLUETOOTH_SINK} et ${SPEAKER_NAME} dans le modèle par les
