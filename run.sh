@@ -739,7 +739,7 @@ monitor_speaker() {
             --uuid="${uuid}" \
             --port="${port}" \
             --logfile=stdout \
-            > >(awk '/RelativeTimePosition/ { next } { print }' | while IFS= read -r line; do bashio::log.debug "[${name}] ${line}"; done) \
+            > >(awk '/RelativeTimePosition/ { next } { print }' | while IFS= read -r line || [[ -n $line ]]; do bashio::log.debug "[${name}] ${line}"; done) 2>&1 \
             &
         ## Chaque ligne du journal du renderer porte le nom de son enceinte
         # (2.5.3, GitHub issue #13 : avec plusieurs enceintes, on ne savait pas
