@@ -739,16 +739,22 @@ monitor_speaker() {
             --uuid="${uuid}" \
             --port="${port}" \
             --logfile=stdout \
-            > >(awk '/RelativeTimePosition/ { next } { print }' | while IFS= read -r line || [[ -n $line ]]; do bashio::log.debug "[${name}] ${line}"; done) 2>&1 \
-            &
+            > >(awk '/RelativeTimePosition/ { next } { print }' | while IFS= read -r line || [[ -n $line ]]; do
+            if [[ $line == *" INFO "* ]]; then
+              bashio::log.info "[${name}] ${line}"
+            else
+              bashio::log.debug "[${name}] ${line}"
+            fi
+          done) 2>&1 &
         ## Chaque ligne du journal du renderer porte le nom de son enceinte
         # (2.5.3, GitHub issue #13 : avec plusieurs enceintes, on ne savait pas
         # laquelle jouait quoi) et la position de lecture, une ligne par
-        # seconde, n'est plus écrite. Les lignes passent par bashio::log.debug,
-        # donc elles n'apparaissent que si log_level est debug ou trace. La
-        # boucle se termine toute seule quand le renderer se termine. "$!" reste
-        # le PID de gmediarender (la substitution de processus est créée dans
-        # le sous-shell du "&"), utilisé plus haut.
+        # seconde, n'est plus écrite. Les lignes INFO passent par
+        # bashio::log.info, les autres par bashio::log.debug (visibles
+        # seulement si log_level est debug ou trace). La boucle se termine
+        # toute seule quand le renderer se termine. "$!" reste le PID de
+        # gmediarender (la substitution de processus est créée dans le
+        # sous-shell du "&"), utilisé plus haut.
         renderer_pid=$!
         sink_lost=0
     }
