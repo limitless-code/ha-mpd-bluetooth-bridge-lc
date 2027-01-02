@@ -90,7 +90,11 @@ MQTT_HOST=$(bashio::config 'mqtt_host')
 MQTT_PORT=$(bashio::config 'mqtt_port')
 MQTT_USERNAME=$(bashio::config 'mqtt_username')
 MQTT_PASSWORD=$(bashio::config 'mqtt_password')
-MQTT_WARNING_EMITTED=0
+# Les publications tournent dans des sous-processus, où une variable ne
+# survit pas : un fichier repère limite l'avertissement MQTT à un seul par
+# démarrage de l'add-on.
+MQTT_WARNING_FILE=/tmp/btui/mqtt-warned
+rm -f "${MQTT_WARNING_FILE}"
 if [[ "${MQTT_HOST}" == "null" ]]; then MQTT_HOST=""; fi
 if ! bashio::var.has_value "${MQTT_HOST}" && bashio::services.available 'mqtt'; then
     MQTT_HOST=$(bashio::services mqtt "host")
@@ -103,13 +107,17 @@ if [[ "${MQTT_PORT}" == "null" ]] || ! bashio::var.has_value "${MQTT_PORT}"; the
 if [[ "${MQTT_USERNAME}" == "null" ]]; then MQTT_USERNAME=""; fi
 if [[ "${MQTT_PASSWORD}" == "null" ]]; then MQTT_PASSWORD=""; fi
 
+mqtt_warn_once() {
+    [ -e "${MQTT_WARNING_FILE}" ] && return 0
+    mkdir -p "${MQTT_WARNING_FILE%/*}" 2>/dev/null || true
+    : >"${MQTT_WARNING_FILE}" 2>/dev/null || true
+    bashio::log.warning "$1"
+}
+
 mqtt_publish() {
     local topic="$1" payload="$2"
     if ! bashio::var.has_value "${MQTT_HOST}"; then
-        if [ "${MQTT_WARNING_EMITTED}" -eq 0 ]; then
-            bashio::log.warning "Battery entity not published: configure an MQTT broker in the add-on options."
-            MQTT_WARNING_EMITTED=1
-        fi
+        mqtt_warn_once "Battery entity not published: configure an MQTT broker in the add-on options."
         return 1
     fi
     local -a args=(-h "${MQTT_HOST}" -p "${MQTT_PORT}"
@@ -121,10 +129,7 @@ mqtt_publish() {
         args+=(-P "${MQTT_PASSWORD}")
     fi
     if ! timeout 5 mosquitto_pub "${args[@]}" >/dev/null 2>&1; then
-        if [ "${MQTT_WARNING_EMITTED}" -eq 0 ]; then
-            bashio::log.warning "Failed to publish the battery sensor to MQTT; check the configured broker and credentials."
-            MQTT_WARNING_EMITTED=1
-        fi
+        mqtt_warn_once "Failed to publish the battery sensor to MQTT; check the configured broker and credentials."
         return 1
     fi
     bashio::log.debug "Published MQTT message to ${topic}."

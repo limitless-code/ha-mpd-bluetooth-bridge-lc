@@ -1,14 +1,5 @@
 # Changelog
 
-## Unreleased
-- Battery MQTT publishes now run in the background so an unresponsive broker
-  cannot delay Bluetooth, audio, or reconnection checks. Each `mosquitto_pub`
-  command has a five-second timeout. At most one publish job per speaker runs
-  at a time; a later maintenance pass retries the latest battery state after
-  a slow publish finishes.
-- Added a configurable add-on log level, defaulting to `info`. Set it to
-  `debug` in the add-on configuration to see successful MQTT publish topics.
-
 ## 2.5.5
 - The pairing page now shows a Bluetooth-connected icon for connected
   speakers and a Bluetooth-off icon when they are disconnected or paused.
@@ -29,8 +20,13 @@
   that do not expose battery data.
 - Battery parsing handles formats such as `0x50 (80)` and rejects
   out-of-range values.
-- Fixed MQTT discovery failing for Bluetooth battery sensors. The
-  availability topic is now included in the discovery configuration.
+- Battery MQTT publishes now run in the background so an unresponsive broker
+  cannot delay Bluetooth, audio, or reconnection checks. Each `mosquitto_pub`
+  command has a five-second timeout. At most one publish job per speaker runs
+  at a time; a later maintenance pass retries the latest battery state after
+  a slow publish finishes.
+- Added a configurable add-on log level, defaulting to `info`. Set it to
+  `debug` in the add-on configuration to see successful MQTT publish topics.
 
 ## 2.5.4
 - When a speaker is switched off, its music is now cut within a fraction of a
